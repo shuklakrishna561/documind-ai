@@ -1,0 +1,17 @@
+{
+  "name": "documind-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start:api": "node netlify/local-server.mjs",
+    "build": "npm --prefix frontend run build"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.7.13",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "serverless-http": "^4.0.0",
+    "unpdf": "^3.1.0"
+  }
+}

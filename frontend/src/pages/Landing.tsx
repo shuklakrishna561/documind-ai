@@ -141,7 +141,7 @@ export default function Landing() {
                   <Check className="h-3.5 w-3.5 text-emerald-400" /> Multi-PDF chat
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-emerald-400" /> 20 MB per file
+                  <Check className="h-3.5 w-3.5 text-emerald-400" /> 5 MB per file
                 </span>
               </div>
             </div>

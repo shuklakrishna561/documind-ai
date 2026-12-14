@@ -120,9 +120,9 @@ export default function Dashboard() {
       setNotice({ type: "error", text: "Please choose PDF files to upload." });
       return;
     }
-    const oversized = pdfs.some((file) => file.size > 20 * 1024 * 1024);
+    const oversized = pdfs.some((file) => file.size > 5 * 1024 * 1024);
     if (oversized) {
-      setNotice({ type: "error", text: "One or more files exceed the 20 MB limit." });
+      setNotice({ type: "error", text: "One or more files exceed the 5 MB limit." });
       return;
     }
 
@@ -449,7 +449,7 @@ export default function Dashboard() {
           <div className="rounded-2xl bg-gradient-to-br from-violet-500/10 to-blue-500/10 p-5">
             <h3 className="text-sm font-bold text-primary">Good to know</h3>
             <ul className="mt-2 space-y-2 text-xs leading-relaxed text-secondary">
-              <li>· 20 MB max per PDF; larger files are rejected.</li>
+              <li>· 5 MB max per PDF; larger files are rejected.</li>
               <li>· Duplicate hashes are skipped automatically.</li>
               <li>· Processing updates progress in real time.</li>
               <li>· Citations open the exact page in the PDF viewer.</li>

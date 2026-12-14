@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   ChevronLeft,
@@ -9,9 +9,14 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import * as pdfjsLib from "pdfjs-dist";
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { api } from "../api";
 import { cn } from "../components/UI";
 import type { Document } from "../types";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 
 const ZOOMS = [1, 1.5, 2, 2.5, 3];
 
@@ -29,7 +34,10 @@ export default function PdfViewer() {
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState(2);
   const [text, setText] = useState("");
-  const [loading, setLoading] = useState(true);
+    const [rendering, setRendering] = useState(false);
+    const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const pdfRef = useRef<Promise<PDFDocumentProxy> | null>(null);
+    const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -71,11 +79,61 @@ export default function PdfViewer() {
         if (active) setText(err instanceof Error ? err.message : "Could not load page text.");
       });
     return () => {
-      active = false;
-    };
-  }, [docId, page]);
+          active = false;
+        };
+      }, [docId, page]);
 
-  function goTo(next: number) {
+      useEffect(() => {
+        pdfRef.current = null;
+      }, [doc?.id]);
+
+      useEffect(() => {
+        if (!doc) return;
+            const currentDoc = doc;
+            let cancelled = false;
+        let task: pdfjsLib.RenderTask | null = null;
+
+        async function renderPage() {
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          setRendering(true);
+          try {
+            if (!pdfRef.current) {
+              pdfRef.current = fetch(api.downloadUrl(currentDoc.id))
+                .then((response) => {
+                  if (!response.ok) throw new Error("Could not load the PDF file.");
+                  return response.arrayBuffer();
+                })
+                .then((data) => pdfjsLib.getDocument({ data }).promise);
+            }
+            const pdf = await pdfRef.current;
+            if (cancelled) return;
+            const pdfPage = await pdf.getPage(page);
+            if (cancelled) return;
+            const viewport = pdfPage.getViewport({ scale: zoom });
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+            canvas.style.width = `${Math.ceil(viewport.width)}px`;
+            canvas.style.height = `${Math.ceil(viewport.height)}px`;
+            const context = canvas.getContext("2d");
+            if (!context) return;
+            task = pdfPage.render({ canvasContext: context, viewport });
+            await task.promise;
+          } catch (err) {
+            if (!cancelled) setError(err instanceof Error ? err.message : "Could not render this page.");
+          } finally {
+            if (!cancelled) setRendering(false);
+          }
+        }
+
+        void renderPage();
+        return () => {
+          cancelled = true;
+          if (task) task.cancel();
+        };
+      }, [doc?.id, doc?.pageCount, page, zoom]);
+
+      function goTo(next: number) {
     if (!doc) return;
     const clamped = Math.min(Math.max(1, next), Math.max(1, doc.pageCount));
     setPage(clamped);
@@ -109,10 +167,8 @@ export default function PdfViewer() {
     );
   }
 
-  const imageUrl = api.pageImage(doc.id, page, zoom);
-
   return (
-    <div className="space-y-4">
+      <div className="space-y-4">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <Link
@@ -203,13 +259,18 @@ export default function PdfViewer() {
             </div>
           </div>
 
-          <div className="mt-3 max-h-[calc(100vh-18rem)] overflow-auto rounded-xl border border-app bg-black/30 p-4">
-            <img
-              src={imageUrl}
-              alt={`${doc.filename} page ${page}`}
-              className="mx-auto w-auto max-w-full rounded bg-white shadow-2xl"
-            />
-          </div>
+          <div className="relative mt-3 max-h-[calc(100vh-18rem)] overflow-auto rounded-xl border border-app bg-black/30 p-4">
+                      {rendering && (
+                        <div className="absolute left-4 top-4 rounded-lg bg-black/70 px-2 py-1 text-xs text-white">
+                          Rendering page…
+                        </div>
+                      )}
+                      <canvas
+                        ref={canvasRef}
+                        aria-label={`${doc.filename} page ${page}`}
+                        className="mx-auto rounded bg-white shadow-2xl"
+                      />
+                    </div>
         </section>
 
         <aside className="panel rounded-2xl p-4">

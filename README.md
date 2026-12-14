@@ -51,6 +51,31 @@ settings are all served by the same process.
 
 ---
 
+## Deployed on Netlify
+
+Live app: <https://documind-ai-795.netlify.app>
+
+The Netlify deploy uses the React build plus a Node serverless function
+(`netlify/functions/api.mjs` → `netlify/lib/app.mjs`). PDF text extraction,
+chunking, hash embeddings, retrieval and the extractive/LLM answer path run in
+the function; document files and metadata live in Netlify Blobs. PDF pages are
+rendered in the browser with `pdfjs-dist`, so the function has no native canvas
+dependency and page images work on the free runtime.
+
+Required site environment variables:
+
+- `NETLIFY_BLOBS_SITE_ID` — Netlify site ID
+- `NETLIFY_BLOBS_TOKEN` — token allowed to access the site's Blobs
+- `MAX_UPLOAD_MB` — set to `5` (Netlify's function payload limit)
+
+`netlify/lib/polyfill.mjs` supplies the `Iterator` global that pdf.js expects on
+Node 20 function runtimes.
+
+The Python/FastAPI backend remains available for local development; the Netlify
+build uses the Node function instead.
+
+---
+
 ## What is implemented
 
 - **Landing page** — hero, feature cards, how-it-works, responsive dark/light theme.
@@ -124,6 +149,10 @@ documind-ai/
       llm.py             OpenAI-compatible client + extractive fallback
       settings_store.py  JSON-backed settings (base URL, model, key, theme)
     requirements.txt
+  netlify/
+    functions/api.mjs     Netlify serverless entrypoint
+    lib/                  Node API, Blobs store, PDF text extraction, RAG
+    local-server.mjs      optional local runner for the Node API
   frontend/
     src/
       pages/             Landing, Dashboard, Chat, PdfViewer, Settings
