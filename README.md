@@ -74,6 +74,13 @@ Node 20 function runtimes.
 The Python/FastAPI backend remains available for local development; the Netlify
 build uses the Node function instead.
 
+### GitHub projects page
+
+A live, auto-updating page is available at
+<https://documind-ai-795.netlify.app/github-projects.html>. It lists the public
+GitHub repositories from the GitHub API, refreshes every 10 minutes, and needs
+no build step or API key.
+
 ---
 
 ## What is implemented

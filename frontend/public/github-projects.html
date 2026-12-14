@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Shukla Krishna's public GitHub projects, shown live." />
+  <meta name="theme-color" content="#0b1020" />
+  <title>GitHub Projects — Shukla Krishna</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --bg-soft: #111a30;
+      --card: #141d36;
+      --card-hover: #192442;
+      --border: #263357;
+      --text: #e8ebf5;
+      --muted: #9ba7c4;
+      --accent: #7c8cff;
+      --accent-2: #22d3ee;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --error: #f87171;
+      --radius: 18px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { margin: 0; min-height: 100%; }
+
+    body {
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(124, 140, 255, 0.18), transparent 60%),
+        radial-gradient(800px 500px at 100% 0%, rgba(34, 211, 238, 0.12), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      padding: 32px 20px 56px;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--good);
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12);
+    }
+
+    h1 {
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0 0 10px;
+    }
+
+    .sub {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .actions { display: flex; align-items: center; gap: 10px; flex: none; }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(124, 140, 255, 0.16), rgba(124, 140, 255, 0.06));
+      color: var(--text);
+      font: inherit;
+      font-weight: 650;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    button:hover { border-color: #40508a; background: rgba(124, 140, 255, 0.18); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid rgba(124, 140, 255, 0.55); outline-offset: 2px; }
+    button[disabled] { opacity: 0.55; cursor: wait; }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 18px;
+      min-height: 20px;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(155, 167, 196, 0.25);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 700ms linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 40%), var(--card);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      opacity: 0.7;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #3b4b7d;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), transparent 40%), var(--card-hover);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .repo {
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 720;
+      letter-spacing: -0.015em;
+      text-decoration: none;
+    }
+
+    .repo:hover { color: #b9c2ff; }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .lang {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #cbd3e8;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .lang .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex: none;
+    }
+
+    .desc {
+      color: #b9c1d8;
+      margin: 0;
+      font-size: 14.5px;
+      overflow-wrap: anywhere;
+    }
+
+    .desc.empty { color: var(--muted); font-style: italic; }
+
+    .stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: auto;
+    }
+
+    .stat { display: inline-flex; align-items: center; gap: 5px; }
+
+    .card-link {
+      align-self: flex-start;
+      color: #b9c2ff;
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(185, 194, 255, 0.35);
+      padding-bottom: 1px;
+    }
+
+    .card-link:hover { color: #e4e8ff; border-bottom-color: #e4e8ff; }
+
+    .error {
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      background: rgba(248, 113, 113, 0.08);
+      color: #fecaca;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 0 0 18px;
+    }
+
+    .skeleton {
+      height: 190px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+      background-size: 200% 100%;
+      animation: shimmer 1.2s linear infinite;
+    }
+
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    footer {
+      margin-top: 34px;
+      color: var(--muted);
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    a { color: inherit; }
+
+    @media (max-width: 620px) {
+      body { padding: 24px 16px 40px; }
+      header { flex-direction: column; }
+      .actions { width: 100%; }
+      button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <p class="eyebrow"><span class="dot"></span> Live from GitHub</p>
+        <h1>Shukla Krishna</h1>
+        <p class="sub">A quick look at my public projects and what I've been building.</p>
+      </div>
+      <div class="actions">
+        <button id="refresh" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <main id="grid" class="grid" aria-label="GitHub projects"></main>
+
+    <footer>
+      <span>Data from the public GitHub API.</span>
+      <span>Refreshes automatically every 10 minutes.</span>
+    </footer>
+  </div>
+
+  <script>
+    const USER = "shuklakrishna561";
+    const grid = document.getElementById("grid");
+    const status = document.getElementById("status");
+    const refreshBtn = document.getElementById("refresh");
+
+    const languageColors = {
+      "Python": "#3572A5",
+      "JavaScript": "#f1e05a",
+      "TypeScript": "#3178c6",
+      "HTML": "#e34c26",
+      "CSS": "#563d7c",
+      "Java": "#b07219",
+      "C": "#599a3e",
+      "C++": "#f34b7d",
+      "Go": "#00ADD8",
+      "Rust": "#dea584",
+      "SQL": "#4479a1",
+      "Notebook": "#341706"
+    };
+
+    function relativeTime(iso) {
+      const then = new Date(iso);
+      if (Number.isNaN(then.getTime())) return "";
+      const seconds = Math.floor((Date.now() - then.getTime()) / 1000);
+      if (seconds < 60) return "just now";
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      if (days < 30) return `${days}d ago`;
+      const months = Math.floor(days / 30);
+      if (months < 12) return `${months}mo ago`;
+      return `${Math.floor(months / 12)}y ago`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function render(repos) {
+      if (!repos.length) {
+        grid.innerHTML = "";
+        status.innerHTML = '<span class="error">No public repositories found.</span>';
+        return;
+      }
+
+      grid.innerHTML = repos.map((repo) => {
+        const language = repo.language;
+        const color = language ? (languageColors[language] || "#8b93a7") : "#8b93a7";
+        const description = repo.description
+          ? `<p class="desc">${escapeHtml(repo.description)}</p>`
+          : '<p class="desc empty">No description provided.</p>';
+        const stars = repo.stargazers_count ?? 0;
+        const forks = repo.forks_count ?? 0;
+        const updated = relativeTime(repo.updated_at);
+
+        return `
+          <article class="card">
+            <div class="card-top">
+              <a class="repo" href="${escapeHtml(repo.html_url)}" target="_blank" rel="noreferrer">${escapeHtml(repo.name)}</a>
+              ${language ? `<span class="lang"><span class="swatch" style="background:${color}"></span>${escapeHtml(language)}</span>` : ""}
+            </div>
+            ${description}
+            <div class="stats">
+              ${stars ? `<span class="stat">★ ${stars}</span>` : ""}
+              ${forks ? `<span class="stat">⑂ ${forks}</span>` : ""}
+              ${updated ? `<span class="stat">Updated ${updated}</span>` : ""}
+            </div>
+            <a class="card-link" href="${escapeHtml(repo.html_url)}" target="_blank" rel="noreferrer">View repository →</a>
+          </article>
+        `;
+      }).join("");
+
+      status.innerHTML = `<span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:999px;background:var(--good);box-shadow:0 0 0 4px rgba(52,211,153,.12)"></span> Loaded ${repos.length} public ${repos.length === 1 ? "repository" : "repositories"}`;
+    }
+
+    function setLoading() {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "Loading…";
+      status.innerHTML = '<span class="spinner" aria-hidden="true"></span> Loading public repositories…';
+      grid.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    }
+
+    function setError(message) {
+      grid.innerHTML = "";
+      status.innerHTML = "";
+      const box = document.createElement("div");
+      box.className = "error";
+      box.textContent = message;
+      grid.appendChild(box);
+    }
+
+    async function load() {
+      setLoading();
+      try {
+        const response = await fetch(`https://api.github.com/users/${USER}/repos?sort=updated&per_page=20&type=public`, {
+          headers: { Accept: "application/vnd.github+json" },
+          cache: "no-store"
+        });
+
+        if (response.status === 403 || response.status === 429) {
+          throw new Error("GitHub rate limit reached. Please wait a minute and press Refresh.");
+        }
+        if (!response.ok) {
+          throw new Error(`GitHub API responded with ${response.status}. Please try again.`);
+        }
+
+        const repos = await response.json();
+        // Public profile repos only; keep the page focused on the most recent work.
+        const visible = repos
+          .filter((repo) => !repo.fork)
+          .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+          .slice(0, 6);
+
+        render(visible);
+      } catch (error) {
+        setError(error.message || "Could not load GitHub projects.");
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "Refresh";
+      }
+    }
+
+    refreshBtn.addEventListener("click", load);
+    load();
+    setInterval(load, 10 * 60 * 1000);
+  </script>
+</body>
+</html>
