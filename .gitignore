@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Local data / secrets
+data/
+backend/data/
+frontend/.env
+.env
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
